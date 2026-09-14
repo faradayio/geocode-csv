@@ -1,6 +1,6 @@
 [package]
 name = "geocode-csv"
-version = "1.4.1-alpha.1"
+version = "1.5.0-alpha.1"
 authors = ["Eric Kidd <git@randomhacks.net>", "Seamus Abshere <seamus@abshere.net>"]
 edition = "2021"
 
@@ -12,7 +12,10 @@ documentation = "https://github.com/faradayio/geocode-csv"
 
 [dev-dependencies]
 cli_test_dir = "^0.1.8"
-reqwest = { version = "^0.13.4", default-features = false, features = ["blocking", "json", "rustls"] }
+reqwest = { version = "^0.13.5", default-features = false, features = ["blocking", "json", "rustls"] }
+scoped-env = "^2.1.0"
+serial_test = "^4.0.1"
+tempfile = "^3.27.0"
 
 [dependencies]
 anyhow = { version = "^1.0.104", features = ["backtrace"] }
@@ -33,13 +36,15 @@ bincode = { version = "2.0.1", features = ["serde"] }
 clap = { version = "^4.6.6", features = ["derive", "wrap_help"] }
 csv = "^1.4.0"
 futures = "^0.3.34"
+gcp_auth = { version = "^0.12.7", default-features = false }
+google-cloud-auth = { version = "^1.16", default-features = false }
 leaky-bucket = "^1.1.2"
 libpostal-rust = { version = "0.1.1", path = "crates/libpostal-rust" }
 metrics = "^0.24.6"
 metrics-util = "^0.20.4"
 opinionated_metrics = { version = "0.2.0", path = "crates/opinionated_metrics" }
-reqwest = { version = "^0.13.4", default-features = false, features = ["json", "rustls"] }
-redis = { version = "^1.6.0", default-features = false, features = [
+reqwest = { version = "^0.13.5", default-features = false, features = ["json", "rustls"] }
+redis = { version = "^1.7.0", default-features = false, features = [
     "aio",
     "tokio-comp",
 ] }
