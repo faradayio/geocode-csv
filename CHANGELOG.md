@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Server mode logs the full cause chain of any request it answers with a 500.
 
+### Security
+
+- Updated `rustls`, `rustls-webpki`, `webpki-root-certs`, `tokio`, `url`, `ctutils` and `pulldown-cmark` to versions that fix their RustSec advisories, and replaced a yanked `pin-project-lite`.
+
 ## [1.5.0-alpha.1] - 2026-09-14
 
 ### Changed
