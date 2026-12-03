@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Server mode holds one BigTable connection instead of a pool of 48. A pooled connection only finishes connecting while requests are flowing, so a server whose requests arrived seconds apart answered most of them with `500 error checking BigTable for cached values`. The CSV pipeline, which reads the cache continuously, keeps its pool.
+
+### Added
+
+- Server mode logs the full cause chain of any request it answers with a 500.
+
 ## [1.5.0-alpha.1] - 2026-09-14
 
 ### Changed

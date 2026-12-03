@@ -365,9 +365,19 @@ async fn main() -> Result<()> {
             .as_deref()
             .unwrap_or_default()
             .to_owned();
-        let key_value_store =
-            <dyn KeyValueStore>::new_from_url(cache_url.to_owned(), cache_key_prefix)
-                .await?;
+        // A server's requests can arrive seconds apart, which a pool of
+        // BigTable connections does not survive. One connection carries 100
+        // concurrent requests.
+        let bigtable_connection_count = match opt.cmd {
+            Some(Command::Server { .. }) => 1,
+            None => CONCURRENCY,
+        };
+        let key_value_store = <dyn KeyValueStore>::new_from_url(
+            cache_url.to_owned(),
+            cache_key_prefix,
+            bigtable_connection_count,
+        )
+        .await?;
         geocoder = Box::new(
             Cache::new(
                 key_value_store,

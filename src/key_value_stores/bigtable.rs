@@ -26,11 +26,9 @@ use metrics::{counter, describe_histogram, histogram, Unit};
 use tracing::{debug, instrument, trace};
 use url::Url;
 
-use crate::{pipeline::CONCURRENCY, Result};
+use crate::Result;
 
-use super::{
-    CachedValue, KeyValueStore, KeyValueStoreNew, PipelinedGet, PipelinedSet,
-};
+use super::{CachedValue, KeyValueStore, PipelinedGet, PipelinedSet};
 
 const GEOCODE_CSV_FAMILY_NAME: &str = "geocode_csv";
 const GEOCODE_CSV_COLUMN_NAME: &[u8] = b"v";
@@ -287,11 +285,21 @@ impl KeyValueStore for BigTable {
     }
 }
 
-#[async_trait]
-impl KeyValueStoreNew for BigTable {
-    /// Create a new key/value store client.
+impl BigTable {
+    /// Create a new key/value store client that holds `connection_count`
+    /// connections to BigTable.
+    ///
+    /// More than one connection only works for a caller that reads the cache
+    /// continuously. A pooled connection only makes progress on connecting
+    /// while a request is being dispatched. When requests arrive seconds
+    /// apart, Google closes the stalled TLS handshake, and the next request
+    /// routed to that connection fails with "tls handshake eof".
     #[instrument(level = "debug", skip_all)]
-    async fn new(url: Url, key_prefix: String) -> Result<Self> {
+    pub async fn new(
+        url: Url,
+        key_prefix: String,
+        connection_count: usize,
+    ) -> Result<Self> {
         describe_histogram!(
             "geocodecsv.bigtable.get_request.duration_seconds",
             Unit::Seconds,
@@ -310,14 +318,14 @@ impl KeyValueStoreNew for BigTable {
                 &config.project_id,
                 &config.instance_id,
                 /* read_only */ false,
-                CONCURRENCY,
+                connection_count,
                 timeout,
             ),
             Err(_) => BigTableConnection::new_with_token_provider(
                 &config.project_id,
                 &config.instance_id,
                 /* read_only */ false,
-                CONCURRENCY,
+                connection_count,
                 timeout,
                 Arc::new(
                     GoogleCloudAuthTokenProvider::from_application_default_credentials(

@@ -49,16 +49,19 @@ pub trait KeyValueStore: Send + Sync + 'static {
 }
 
 impl dyn KeyValueStore {
-    /// Create an appropriate `KeyValueStore` instance based on `url`.
+    /// Create an appropriate `KeyValueStore` instance based on `url`. A
+    /// BigTable store holds `bigtable_connection_count` connections.
     pub async fn new_from_url(
         url: Url,
         key_prefix: String,
+        bigtable_connection_count: usize,
     ) -> Result<Box<dyn KeyValueStore>> {
         match url.scheme() {
             "redis" => Ok(Box::new(redis::Redis::new(url, key_prefix).await?)),
-            "bigtable" => {
-                Ok(Box::new(bigtable::BigTable::new(url, key_prefix).await?))
-            }
+            "bigtable" => Ok(Box::new(
+                bigtable::BigTable::new(url, key_prefix, bigtable_connection_count)
+                    .await?,
+            )),
             scheme => {
                 Err(format_err!("don't know how to connect to {}: URLs", scheme))
             }
