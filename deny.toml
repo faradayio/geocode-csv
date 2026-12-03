@@ -8,6 +8,9 @@ ignore = [
     # 3.0.0 is a tombstone that only emits compile_error!. 2.0.1 is the last
     # real release, and our cache payload format is encoded with it.
     { id = "RUSTSEC-2025-0141", reason = "bincode 3.0.0 is not a real upgrade; cache format depends on 2.0.1" },
+    # chrono has no maintained release to move to. It only reaches us through
+    # gcp_auth, which bigtable_rs requires for its token provider interface.
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained with no upgrade; required by gcp_auth via bigtable_rs" },
 ]
 
 [licenses]

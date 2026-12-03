@@ -15,6 +15,7 @@ use axum::{
     Extension, Json, Router,
 };
 use serde::{Deserialize, Serialize};
+use tracing::error;
 
 /// An error message to serialize as JSON on error.
 #[derive(Serialize)]
@@ -112,10 +113,15 @@ async fn handle_post_geocode(
             };
             Ok((StatusCode::OK, Json(response)))
         }
-        Err(err) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::new(err)),
-        )),
+        Err(err) => {
+            // The response only carries the outermost message, so the causes
+            // are recorded here.
+            error!("could not geocode addresses: {:#}", err);
+            Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(err)),
+            ))
+        }
     }
 }
 

@@ -10,6 +10,10 @@
 #![allow(clippy::missing_safety_doc)]
 #![allow(clippy::ptr_offset_with_cast)]
 #![allow(clippy::useless_transmute)]
+#![allow(unnecessary_transmutes)]
+// bindgen declares the C allocator's sizes as `c_ulong`, which is the same
+// width as `usize` on every target we build for.
+#![allow(suspicious_runtime_symbol_definitions)]
 
 use std::sync::{Arc, LazyLock, Mutex};
 

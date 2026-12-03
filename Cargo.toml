@@ -1,6 +1,6 @@
 [package]
 name = "geocode-csv"
-version = "1.5.0-alpha.1"
+version = "1.5.0-alpha.2"
 authors = ["Eric Kidd <git@randomhacks.net>", "Seamus Abshere <seamus@abshere.net>"]
 edition = "2021"
 
